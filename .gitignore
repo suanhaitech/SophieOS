@@ -3,6 +3,10 @@
 .env
 .env.*
 !.env.example
+credentials/
+secrets/
+*.pem
+*.key
 
 # Local, regenerable caches and OS artifacts.
 .cache/
@@ -10,6 +14,9 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# Source materials for article cases remain outside the public Git history.
+/practice/topics/public-account-writing/cases/*/materials/
 
 # Optional: enable only for a local workspace of independent repositories.
 # /repos/*
