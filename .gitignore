@@ -1,4 +1,5 @@
-# 凭据和本地私密配置
+# Adjust to the actual repository and review staged files before committing.
+# Ignore local environment secrets; keep only deliberately non-secret examples.
 .env
 .env.*
 !.env.example
@@ -7,17 +8,17 @@ secrets/
 *.pem
 *.key
 
-# 本地运行与临时文件
+# Local, regenerable caches and OS artifacts.
+.cache/
+__pycache__/
+*.pyc
 .venv/
 venv/
-__pycache__/
-*.py[cod]
-.cache/
 tmp/
 logs/
-
-# 编辑器与系统文件
-.vscode/
-.idea/
 .DS_Store
 Thumbs.db
+
+# Optional: enable only for a local workspace of independent repositories.
+# /repos/*
+# !/repos/README.md

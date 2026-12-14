@@ -1,42 +1,52 @@
-# SophieOS
+# SophieOS | Readme | Sophie 个人智能操作系统主仓
 
-SophieOS 是 Sophie 的个人 OS 工作空间，先围绕她在 2026-12-14 需求访谈中提出的真实工作，支持个人上下文、公众号写作及向内容协作者交接。仓库是个人 OS 的一个承载位置，不等于完整系统；Agent、平台和团队协作能力需按实际接入状态描述。
+## 一、系统及仓库定位
 
-## 当前状态
+SophieOS 是面向 Sophie 真实工作与生活实践的个人智能操作系统。当前首先支持公众号写作与交接，目标是减少多处改稿和重复搬运，让 Sophie 能持续掌握表达意图与内容判断，并把确认后的稿件可靠地交给协作者。
 
-- SophieOS 已在 suanhaitech 组织的公开仓库中初始化，默认分支为 `main`。
-- 仓库起点采用 SuanhaiOS IOS 仓库模板 `acb79070f99ad1fa7b95caa98608aef3d8cabbc5` 的三文件骨架，并按首期真实需要增加工作入口、上下文、主题和工作记录。
-- 首个实践主题是“公众号写作与交接”：材料整理、形成草稿、本人审阅确认、交付云朵并记录接收状态。
-- 当前上下文来源为 2026-12-14 访谈纪要。文章样稿、历史交互记录、录音、图片及任何外部账号尚未接入。
-- 仓库按公有仓库预期编写；加入仓库的内容均可能被公开读取。不要提交凭据、未经筛选的第三方个人信息或原始聊天/群聊导出。
-- 当前确认的仓库级 Admin：`ChaosTHL`（产品负责人）、`xiongting316`（Sophie）和 `weihuayi`（David，团队技术负责人）。三人的仓库权限已配置并核验。Admin 是 GitHub 仓库权限，不代表组织 Owner，也不替代 Sophie 对个人内容的判断权。
+本仓是 SophieOS 的 Git 主仓，承载必要的个人工作上下文、实践主题认知、工作入口和协作约定；它不是完整系统本身，不等于 Agent、运行环境、团队服务或外部平台。
 
-## 从这里开始
+## 二、职责与非职责
 
-1. 按[开始工作](START_HERE.md)向已配置的 Agent 描述当前任务。
-2. 需要了解 Sophie 的工作上下文时，读取[本人工作说明](context/owner.md)；需要写作时，进入[公众号写作与交接](topics/writing-and-handoff/README.md)。
-3. 将正在推进、等待材料和已完成事项记录到[工作入口](work/README.md)。
+本仓当前承担：
 
-## 导航
+- 维护基于访谈整理且适合本仓可见范围的最小工作上下文，并注明来源与认识状态；
+- 维护“公众号写作与交接”实践主题的认知入口及有关工作接续记录；
+- 为 Sophie 及协作 Agent 提供任务入口、导航和本仓适用的协作规则；
+- 记录实际接入的外部能力及其主源、访问和验证状态。
 
-| 位置 | 用途 |
-| --- | --- |
-| [AGENTS.md](AGENTS.md) | Agent 的资料来源、判断边界和协作规则 |
-| [START_HERE.md](START_HERE.md) | 用自然语言开始与接续工作 |
-| [context/owner.md](context/owner.md) | 访谈中表达的角色、工作范围和当前协作目标 |
-| [topics/writing-and-handoff/](topics/writing-and-handoff/README.md) | 首个实践主题 |
-| [work/README.md](work/README.md) | 工作状态与下一步 |
+本仓当前不承担：
 
-## 仓库协作角色
+- 公众号平台、微信、飞书、得到、NAS 或其他外部服务的主维护职责；目前也未连接这些服务；
+- 团队公众号规范、团队级流程或他人个人资料的主维护职责；
+- 保存未经筛选的原始聊天、群聊、客户资料、凭据或不适合公开的个人材料；
+- 代替 Sophie 作内容判断、决定对外发布或认定 Agent 已完成尚未执行的交接。
 
-| 人员 | SophieOS 中的职责 | 计划权限 |
-| --- | --- | --- |
-| Sophie | 个人 OS 主体；负责个人内容、实践目标和稿件判断 | 待添加仓库 Admin |
-| ChaosTHL（产品负责人） | 协助初始化、持续运维和实践接续 | 仓库 Admin（已验证） |
-| David (`weihuayi`) | 团队技术负责人；负责技术方案、工程质量和运行支持 | 仓库 Admin（已验证） |
+仓库当前为公开仓库。提交内容会对公众可见；这只是工程可见性，不改变 Sophie 对个人实践和内容的主体地位，也不意味着公众材料天然获得团队或第三方授权。
 
-三人具备管理仓库的技术权限，不表示三人对个人内容拥有相同判断权；Sophie 的实践目标、个人表达及稿件确认仍由 Sophie 主导。
+## 三、高层结构与外部关联
 
-## 当前能力边界
+```text
+SophieOS/
+├── context/                 # 有来源的最小个人工作上下文
+├── practice/topics/         # 实践主题及其认知结构
+│   └── public-account-writing-and-handoff/
+└── work/                    # 当前事项与接续入口
+```
 
-本初始化包只提供文件化上下文和工作入口，尚未连接得到、飞书、微信、NAS、公众号或外部 Agent，也尚未验证自动写作、自动同步、通知或发布能力。涉及文章内容的判断由 Sophie 负责；对外发布和跨人交接需按她明确的工作安排执行。
+本仓参考以下 SuanhaiOS 认知资产，按快照 `acb79070f99ad1fa7b95caa98608aef3d8cabbc5` 固定引用；只采用其适用于 SophieOS 的模型语义和模板结构，不继承算海团队治理规则：
+
+- [算海智能操作系统模型](https://github.com/suanhaitech/suanhaios/blob/acb79070f99ad1fa7b95caa98608aef3d8cabbc5/models/suanhai_intelligent_operating_system_model.md)
+- [智能操作系统仓库目录模板及实例化说明](https://github.com/suanhaitech/suanhaios/blob/acb79070f99ad1fa7b95caa98608aef3d8cabbc5/templates/intelligent_operating_system/README.md)
+- [算海实践主题模型](https://github.com/suanhaitech/suanhaios/blob/acb79070f99ad1fa7b95caa98608aef3d8cabbc5/models/suanhai_practice_topic_model.md)
+- [实践主题认知资产参考目录模板](https://github.com/suanhaitech/suanhaios/blob/acb79070f99ad1fa7b95caa98608aef3d8cabbc5/templates/practice_topic/README.md)
+
+## 四、使用及维护入口
+
+- [从这里开始](START_HERE.md)：开始一项工作或接续上次工作。
+- [本人工作上下文](context/owner.md)：访谈中的工作范围、当前目标和未知项。
+- [公众号写作与交接](practice/topics/public-account-writing-and-handoff/README.md)：主题总体认识及其职责入口。
+- [当前工作入口](work/README.md)：实际进度、等待条件和下一步。
+- [Agent 协作入口](AGENTS.md)：本仓适用的任务路由、权限、执行和验证规则。
+
+仓库管理员为 `ChaosTHL`、`xiongting316` 和 `weihuayi`。仓库 Admin 是 GitHub 工程权限，不代替 Sophie 对个人实践、表达和稿件的判断。使用 Agent 前应在实际客户端核验它是否读取本仓规则；连接或写入能力未经实测时，不得声称已具备。模型与模板依据更新时，先检查语义和实例结构影响，再决定是否调整本仓。
