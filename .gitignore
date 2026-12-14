@@ -1,0 +1,23 @@
+# 凭据和本地私密配置
+.env
+.env.*
+!.env.example
+credentials/
+secrets/
+*.pem
+*.key
+
+# 本地运行与临时文件
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.cache/
+tmp/
+logs/
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
