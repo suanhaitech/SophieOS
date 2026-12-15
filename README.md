@@ -40,12 +40,14 @@ SophieOS/
 
 ## 四、使用及维护入口
 
-- [Sophie 首期工作上下文](context/sophie.md)：访谈支持的最小上下文和未确认偏好。
-- [公众号文章写作](practice/topics/public-account-writing/README.md)：主题目标、流程认识、当前未知项和认知入口。
-- [首期工作流](workflows/meeting-to-article.md)：得到会议记录至云朵交接的步骤和状态。
-- [交接契约](contracts/article-handoff.md)：交接包、定位信息与接收状态。
+- [个人协作上下文](context/README.md)：访谈支持的最小上下文和未确认偏好。
+- [个人实践入口](practice/README.md)：当前公众号文章写作主题及其案例和认知入口。
+- [材料与行动策略](policies/README.md)：材料访问、存储、共享与公开边界。
+- [实践工作流](workflows/README.md)：得到会议记录至云朵交接的步骤和状态。
+- [交接契约](contracts/README.md)：交接包、定位信息与接收状态。
 - [集成状态](integrations/README.md)：外部接口是否已验证及其边界。
-- [首期架构说明](docs/architecture/phase-one.md)：仓库、私有材料和外部系统的职责关系。
+- [Agent 协作技能](skills/README.md)：首期 Skill 草案及其适用和验证边界。
+- [系统设计与维护说明](docs/README.md)：首期架构和当前运行条件。
 - [Agent 协作入口](AGENTS.md)：任务路由、权限和验证规则。
 
 仓库级 Admin 为 `ChaosTHL`、`xiongting316` 和 `weihuayi`。管理员权限是仓库工程权限，不替代 Sophie 对文章表达和确认的判断。当前目录与文档定义的是首期设计，实际客户端接入、材料读取和交付能力须单独验证后才能标记为已实现。
