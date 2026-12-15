@@ -28,7 +28,9 @@ SophieOS/
 ├── contracts/     # 协作、执行与合规契约
 ├── integrations/  # 外部连接与验证状态
 ├── skills/        # Agent 协作技能
-└── docs/          # 系统设计与维护说明
+├── docs/          # 系统设计与维护说明
+├── scripts/       # 可重复调用的确定性工具
+└── tests/         # 工具行为测试
 ```
 
 本仓参考 SuanhaiOS 快照 `acb79070f99ad1fa7b95caa98608aef3d8cabbc5`，采用适用于本实例的模型和模板，不继承算海团队的治理规则：
@@ -48,6 +50,9 @@ SophieOS/
 - [集成状态](integrations/README.md)：外部接口是否已验证及其边界。
 - [Agent 协作技能](skills/README.md)
 - [系统设计与维护说明](docs/README.md)
+- [更新检查工作流](workflows/sophieos-updates.md)：在开始工作前识别并接入主仓更新。
+- [更新检查工具](scripts/sophieos-update.py)：在线比较当前分支并在安全条件满足时接入更新。
+- [更新检查测试](tests/test_sophieos_update.py)：用临时本地仓库验证更新发现、保护和分叉处理。
 - [Agent 协作入口](AGENTS.md)：任务路由、权限和验证规则。
 
 ## 五、当前实践
