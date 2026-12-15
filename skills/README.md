@@ -18,5 +18,6 @@
 
 - [主仓入口](../README.md)
 - [会议内容到公众号文章协作技能](meeting-to-article/README.md)
+- [得到大脑连接与读取技能](dedao-access/SKILL.md)
 - [实践工作流](../workflows/README.md)
 - [Agent 仓库协作规则](../AGENTS.md)
