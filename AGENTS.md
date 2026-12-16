@@ -13,7 +13,7 @@
 - 有[工作流](workflows/README.md)时，按相关步骤定位[策略](policies/README.md)、[契约](contracts/README.md)和[技能](skills/README.md)。执行前核对契约的适用主体、当前动作和触发条件。具体主题的流程和约定由相应主题及其引用的资产维护。
 - 使用外部工具或服务前，通过[连接入口](integrations/README.md)定位对应资料，核实当次可用的接口、访问范围和权限。
 - 用户需要查找或读取得到大脑内容，或处理该连接的授权与故障时，读取[得到大脑连接技能](skills/dedao-access/SKILL.md)，结合当前任务及客户端完成连接和接续。
-- 用户说“发给云朵老师”“交给云朵”或其他明确的交接指令时，按[云朵交接路由](integrations/yunduo-os/README.md)解析接收对象，使用当前文章及选定附件向 YunduoOS 提交普通 PR。通过当前上下文确定版本和素材，仅补问会影响本次交接的缺项。
+- 用户说“发给云朵老师”“交给云朵”或其他明确的跨 OS 交接指令时，读取[团队交接终端接入说明](integrations/team-terminal/README.md)，把接收成员解析为 `yunduo`，使用 `send_delivery` 提交交接。指定文章版本和附件必须可由双方按各自授权访问；不以直接写入对方 OS 仓库代替终端交接。
 
 ## 面向当前用户的沟通
 
