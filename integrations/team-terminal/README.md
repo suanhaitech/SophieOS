@@ -16,6 +16,14 @@ Sophie 明确要求连接、查件或发送交接时，先检查当前客户端�
 
 当前线上身份配置由成员凭据完成。飞书网页登录需团队终端上线 OAuth 后，才由客户端发起浏览器授权。该方式上线后，由 Sophie 在可信登录页完成本人确认，再回到客户端查件和接续。
 
+### ChatGPT 桌面端（Codex 主机）
+
+ChatGPT 桌面应用内的 MCP 服务器设置属于 Codex 主机配置；它与 ChatGPT 网页版的插件连接方式不同。按 OpenAI 当前 MCP 指引，在桌面端打开 **Settings → MCP servers → Add server**，名称填 `team_terminal`，连接类型选 **Streamable HTTP**，地址填 `https://suanhai.tech/team-terminal/mcp`，保存后重启该主机。出现 OAuth 登录提示时选择 **Authenticate**，在浏览器中确认“团队交接”权限，并使用 Sophie 本人的团队身份登录。
+
+认证成功后，在桌面端的 MCP 服务器列表确认服务已启用，并在聊天中让 AI 调用 `list_inbox`。验收需同时确认：授权页和令牌交换完成；`list_inbox` 读取的是 Sophie 的收件箱；`send_delivery` 与 `acknowledge_delivery` 三个工具可发现。发送交接和确认签收属于写操作，真实交付时仍需 Sophie 明确指定对象、材料和动作。
+
+当前生产服务仍使用成员级 Bearer Token，生产 OAuth 尚未启用，因此现在添加服务器不能完成浏览器 OAuth。待服务管理员部署真实身份提供方配置并通过研发仓中的 `check_chatgpt_oauth.py` 后，再由 Sophie 在桌面端执行以上认证和身份验收。不要把静态令牌粘贴到 ChatGPT 对话或桌面端作为 OAuth 的替代方案；现有生产令牌仍按管理员既定的可信渠道保管。
+
 ## Agent 客户端配置
 
 Codex 的 MCP 配置可使用：

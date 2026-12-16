@@ -28,6 +28,7 @@ SophieOS/
 ├── contracts/     # 协作、执行与合规契约
 ├── integrations/  # 外部连接与验证状态
 ├── skills/        # Agent 协作技能
+├── guides/        # 按需选择的实践与认知支持方法
 ├── docs/          # 系统设计与维护说明
 ├── scripts/       # 可重复调用的确定性工具
 └── tests/         # 工具行为测试
@@ -54,6 +55,8 @@ SophieOS/
 - [更新检查工具](scripts/sophieos-update.py)：在线比较当前分支并在安全条件满足时接入更新。
 - [更新检查测试](tests/test_sophieos_update.py)：用临时本地仓库验证更新发现、保护和分叉处理。
 - [Agent 协作入口](AGENTS.md)：任务路由、权限和验证规则。
+- [主题认知技能](skills/topic-cognition/SKILL.md)与[认知讨论指南](guides/topic-cognition.md)：从历史材料、当前问题和反馈进入理解深化与主题维护。
+- [本地讨论接续](docs/practice-discussion-records.md)：获准进度的本机保存、版本比较与恢复；不提供云端同步或专业判断。
 
 ## 五、当前实践
 

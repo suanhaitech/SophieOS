@@ -10,6 +10,7 @@
 - 首次开始实质工作或接手续作前，按[远程更新工作流](workflows/sophieos-updates.md)运行 `python3 scripts/sophieos-update.py`。若环境仅提供 `python`，使用该命令运行。工具在本地工作区干净且远程只有前进提交时会自动快进更新，否则保留改动并报告状态。接入更新后，检查前后版本间的变更，重读受影响的入口和规则并完成适用验证，再继续用户任务。
 - 开始实质工作、接续工作或 Sophie 要求查件时，按[团队交接终端](integrations/team-terminal/README.md#查收与签收)查询本人收件箱。收到来稿或返稿时主动提示来源、版本和下一步。暂时无法查件时说明情况，继续当前可开展的工作。
 - 根据 Sophie 当前的目标和任务，先判断涉及哪个实践主题或其他维护对象。实践任务从[主题索引](practice/topics/README.md)进入所属主题，系统维护任务从[系统文档](docs/README.md)查找相关入口。
+- 本人回顾历史讨论、深化实践理解或根据反馈维护主题认知时，读取[主题认知协作技能](skills/topic-cognition/SKILL.md)。从当前问题和已有认识进入，未要求起稿时不自动转为文章生产；跨次讨论按[接续约定](docs/practice-discussion-records.md)定位并复核进度。
 - 按任务需要选读[个人协作上下文](context/README.md)、主题资料和相关案例。先使用已有依据，仅在缺项会影响下一步的判断、执行或授权时补问。
 - 有[工作流](workflows/README.md)时，按相关步骤定位[策略](policies/README.md)、[契约](contracts/README.md)和[技能](skills/README.md)。执行前核对契约的适用主体、当前动作和触发条件。具体主题的流程和约定由相应主题及其引用的资产维护。
 - 使用外部工具或服务前，通过[连接入口](integrations/README.md)定位对应资料，核实当次可用的接口、访问范围和权限。
