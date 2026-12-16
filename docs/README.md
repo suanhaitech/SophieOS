@@ -13,5 +13,7 @@
 
 - [主仓入口](../README.md)
 - [系统架构](architecture/README.md)
+- [远程更新检查与接续](../workflows/sophieos-updates.md)
+- [更新检查工具](../scripts/sophieos-update.py)
 - [外部系统连接](../integrations/README.md)
 - [实践工作流](../workflows/README.md)

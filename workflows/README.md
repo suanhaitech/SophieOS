@@ -19,5 +19,6 @@
 
 - [主仓入口](../README.md)
 - [会议记录到文章交接工作流](meeting-to-article.md)
+- [SophieOS 远程更新检查与接续](sophieos-updates.md)
 - [Agent 协作技能](../skills/README.md)
 - [协作、执行与合规契约](../contracts/README.md)

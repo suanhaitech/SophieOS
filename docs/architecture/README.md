@@ -13,5 +13,6 @@
 
 - [系统文档入口](../README.md)
 - [首期闭环架构方案](phase-one.md)
+- [远程更新检查与接续工作流](../../workflows/sophieos-updates.md)
 - [外部系统连接](../../integrations/README.md)
 - [材料处理策略](../../policies/materials-handling.md)
