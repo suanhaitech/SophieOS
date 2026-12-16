@@ -43,7 +43,9 @@ def read_windows_credential(member_id: str) -> str:
     credential_api.CredFree.argtypes = [ctypes.c_void_p]
     credential_api.CredFree.restype = None
 
-    if not credential_api.CredReadW(KEYCHAIN_SERVICE, 1, 0, ctypes.byref(credential_pointer)):
+    # Credential Manager 的目标名必须按成员区分，避免不同成员的令牌互相覆盖。
+    target_name = f"{KEYCHAIN_SERVICE}:{member_id}"
+    if not credential_api.CredReadW(target_name, 1, 0, ctypes.byref(credential_pointer)):
         raise OSError("Windows Credential Manager 中没有对应的通用凭据。")
     try:
         credential = credential_pointer.contents

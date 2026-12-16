@@ -20,7 +20,7 @@ Sophie 明确要求连接、查件或发送交接时，先检查当前客户端�
 
 ChatGPT 桌面应用的 MCP 设置运行在 Codex 主机上，官方支持 Streamable HTTP 和 Bearer 认证。当前生产 OAuth 尚未部署，但如果团队终端管理员已给测试成员配置权限并通过可信渠道发放个人令牌，可以先用本机系统凭据管理器完成桌面端验证。
 
-1. 将令牌存入系统凭据库。Windows 在 **凭据管理器 → Windows 凭据 → 添加普通凭据** 中添加：网络地址 `sophieos-team-terminal`、用户名为管理员配置的成员 ID、密码为单独发放的个人令牌。macOS 在 **钥匙串访问**中新建通用密码项目，服务名称用 `sophieos-team-terminal`、账户用该成员 ID、密码用个人令牌。不要把令牌发到 ChatGPT 对话、仓库、配置文件或命令行参数中。员工身份不会自动获得终端访问权；管理员必须已为该 ID 开通成员权限。
+1. 将令牌存入系统凭据库。Windows 在 **凭据管理器 → Windows 凭据 → 添加普通凭据** 中添加：网络地址 `sophieos-team-terminal:<成员 ID>`、用户名为管理员配置的成员 ID、密码为单独发放的个人令牌。每个成员使用独立目标名，避免覆盖他人凭据。macOS 在 **钥匙串访问**中新建通用密码项目，服务名称用 `sophieos-team-terminal`、账户用该成员 ID、密码用个人令牌。不要把令牌发到 ChatGPT 对话、仓库、配置文件或命令行参数中。员工身份不会自动获得终端访问权；管理员必须已为该 ID 开通成员权限。
 2. 在 SophieOS 本机检出目录中找到 `scripts/team-terminal-keychain-header.py`，打开 Codex 主机配置 `~/.codex/config.toml`，加入下面配置并把脚本路径和成员 ID 替换为本机实际值：
 
 ```toml
