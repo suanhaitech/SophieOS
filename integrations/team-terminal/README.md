@@ -16,13 +16,30 @@ Sophie 明确要求连接、查件或发送交接时，先检查当前客户端�
 
 当前线上身份配置由成员凭据完成。飞书网页登录需团队终端上线 OAuth 后，才由客户端发起浏览器授权。该方式上线后，由 Sophie 在可信登录页完成本人确认，再回到客户端查件和接续。
 
+### ChatGPT 桌面端的当前生产接入（个人 Bearer 令牌）
+
+ChatGPT 桌面应用的 MCP 设置运行在 Codex 主机上，官方支持 Streamable HTTP 和 Bearer 认证。当前生产 OAuth 尚未部署，但如果团队管理员已通过可信渠道向 Sophie 发放她自己的成员令牌，可以先用本机 macOS 钥匙串完成桌面端验证。
+
+1. 在 **钥匙串访问**中新建通用密码项目：服务名称填 `sophieos-team-terminal`，账户填 `sophie`，密码粘贴管理员单独提供的 Sophie 成员令牌。不要把令牌发到 ChatGPT 对话、仓库、配置文件或命令行参数中。
+2. 在 SophieOS 本机检出目录中找到 `scripts/team-terminal-keychain-header.py`，打开 Codex 主机配置 `~/.codex/config.toml`，加入下面配置并把脚本路径替换为 Mac 上的绝对路径：
+
+```toml
+[mcp_servers.team_terminal]
+url = "https://suanhai.tech/team-terminal/mcp"
+http_headers_helper = "python3 /Users/sophie/path/to/SophieOS/scripts/team-terminal-keychain-header.py"
+```
+
+该助手只在本机从钥匙串取出令牌，向 MCP 主机进程输出 Authorization 请求头；配置文件只保存脚本路径。不要手动运行该助手，因为它的标准输出包含认证请求头。保存后完全退出并重启 ChatGPT 桌面应用，在 MCP 服务器列表确认 `team_terminal` 可用，再要求 AI 调用 `list_inbox`。成功返回且只看到 Sophie 的收件箱，证明该桌面端已用 Sophie 成员身份认证。三个工具均可发现时，继续用无敏感内容的收件查询验证工具调用。
+
+如果 Sophie 尚未收到个人令牌，管理员需通过原有可信渠道发放；不要复用其他成员令牌。令牌无法读取或服务返回 401 时，先检查钥匙串条目的服务名/账户名及是否已重启桌面端，再让管理员核验令牌状态。
+
 ### ChatGPT 桌面端（Codex 主机）
 
 ChatGPT 桌面应用内的 MCP 服务器设置属于 Codex 主机配置；它与 ChatGPT 网页版的插件连接方式不同。按 OpenAI 当前 MCP 指引，在桌面端打开 **Settings → MCP servers → Add server**，名称填 `team_terminal`，连接类型选 **Streamable HTTP**，地址填 `https://suanhai.tech/team-terminal/mcp`，保存后重启该主机。出现 OAuth 登录提示时选择 **Authenticate**，在浏览器中确认“团队交接”权限，并使用 Sophie 本人的团队身份登录。
 
 认证成功后，在桌面端的 MCP 服务器列表确认服务已启用，并在聊天中让 AI 调用 `list_inbox`。验收需同时确认：授权页和令牌交换完成；`list_inbox` 读取的是 Sophie 的收件箱；`send_delivery` 与 `acknowledge_delivery` 三个工具可发现。发送交接和确认签收属于写操作，真实交付时仍需 Sophie 明确指定对象、材料和动作。
 
-当前生产服务仍使用成员级 Bearer Token，生产 OAuth 尚未启用，因此现在添加服务器不能完成浏览器 OAuth。待服务管理员部署真实身份提供方配置并通过研发仓中的 `check_chatgpt_oauth.py` 后，再由 Sophie 在桌面端执行以上认证和身份验收。不要把静态令牌粘贴到 ChatGPT 对话或桌面端作为 OAuth 的替代方案；现有生产令牌仍按管理员既定的可信渠道保管。
+OAuth 浏览器授权是后续目标，不是当前桌面端认证的前置条件。待服务管理员部署真实身份提供方配置并通过研发仓中的 `check_chatgpt_oauth.py` 后，可在 MCP 设置中移除本地 Bearer helper 并选择 **Authenticate** 完成 OAuth 验收；OAuth 成功后应由上游登录身份映射到 Sophie，而不再依赖本机成员令牌。
 
 ## Agent 客户端配置
 
