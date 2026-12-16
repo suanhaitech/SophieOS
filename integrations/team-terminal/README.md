@@ -18,18 +18,20 @@ Sophie 明确要求连接、查件或发送交接时，先检查当前客户端�
 
 ### ChatGPT 桌面端的当前生产接入（个人 Bearer 令牌）
 
-ChatGPT 桌面应用的 MCP 设置运行在 Codex 主机上，官方支持 Streamable HTTP 和 Bearer 认证。当前生产 OAuth 尚未部署，但如果团队管理员已通过可信渠道向 Sophie 发放她自己的成员令牌，可以先用本机 macOS 钥匙串完成桌面端验证。
+ChatGPT 桌面应用的 MCP 设置运行在 Codex 主机上，官方支持 Streamable HTTP 和 Bearer 认证。当前生产 OAuth 尚未部署，但如果团队终端管理员已给测试成员配置权限并通过可信渠道发放个人令牌，可以先用本机系统凭据管理器完成桌面端验证。
 
-1. 在 **钥匙串访问**中新建通用密码项目：服务名称填 `sophieos-team-terminal`，账户填管理员为你配置的团队终端成员 ID（Sophie 使用 `sophie`），密码粘贴管理员通过可信渠道单独提供的个人成员令牌。不要把令牌发到 ChatGPT 对话、仓库、配置文件或命令行参数中。员工身份不会自动获得团队终端访问权；管理员必须已为该 ID 开通成员权限。
+1. 将令牌存入系统凭据库。Windows 在 **凭据管理器 → Windows 凭据 → 添加普通凭据** 中添加：网络地址 `sophieos-team-terminal`、用户名为管理员配置的成员 ID、密码为单独发放的个人令牌。macOS 在 **钥匙串访问**中新建通用密码项目，服务名称用 `sophieos-team-terminal`、账户用该成员 ID、密码用个人令牌。不要把令牌发到 ChatGPT 对话、仓库、配置文件或命令行参数中。员工身份不会自动获得终端访问权；管理员必须已为该 ID 开通成员权限。
 2. 在 SophieOS 本机检出目录中找到 `scripts/team-terminal-keychain-header.py`，打开 Codex 主机配置 `~/.codex/config.toml`，加入下面配置并把脚本路径和成员 ID 替换为本机实际值：
 
 ```toml
 [mcp_servers.team_terminal]
 url = "https://suanhai.tech/team-terminal/mcp"
-http_headers_helper = "python3 /Users/sophie/path/to/SophieOS/scripts/team-terminal-keychain-header.py --member-id sophie"
+http_headers_helper = 'python "C:/Users/<you>/SophieOS/scripts/team-terminal-keychain-header.py" --member-id <member-id>'
 ```
 
-该助手只在本机从钥匙串取出令牌，向 MCP 主机进程输出 Authorization 请求头；配置文件只保存脚本路径。不要手动运行该助手，因为它的标准输出包含认证请求头。保存后完全退出并重启 ChatGPT 桌面应用，在 MCP 服务器列表确认 `team_terminal` 可用，再要求 AI 调用 `list_inbox`。成功返回且只看到 Sophie 的收件箱，证明该桌面端已用 Sophie 成员身份认证。三个工具均可发现时，继续用无敏感内容的收件查询验证工具调用。
+macOS 上将 helper 改为 `python3 /Users/<you>/SophieOS/scripts/team-terminal-keychain-header.py --member-id <member-id>`。该助手只在本机从系统凭据库取出令牌，向 MCP 主机进程输出 Authorization 请求头；配置文件只保存脚本路径和成员 ID。不要手动运行该助手，因为它的标准输出包含认证请求头。保存后完全退出并重启 ChatGPT 桌面应用，在 MCP 服务器列表确认 `team_terminal` 可用，再要求 AI 调用 `list_inbox`。
+
+成功返回且只看到当前测试成员自己的收件箱，证明该桌面端已用该成员身份认证。工具发现和 `list_inbox` 完成后，先停止在只读验证，不发送或签收任何交接。
 
 若由产品负责人或其他成员代测，将 `--member-id sophie` 和钥匙串账户改为管理员分配给该测试者的成员 ID，并使用该测试者自己的令牌。这样验证的是该成员身份和该成员的收件箱隔离；没有为该账号开通成员映射时，应由管理员处理授权，不能借用 Sophie 或其他成员的令牌。令牌无法读取或服务返回 401 时，先检查钥匙串条目的服务名/账户名及是否已重启桌面端，再让管理员核验令牌状态。
 
