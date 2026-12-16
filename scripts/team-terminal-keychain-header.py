@@ -3,14 +3,25 @@
 import json
 import subprocess
 import sys
+import argparse
 
 
 KEYCHAIN_SERVICE = "sophieos-team-terminal"
-KEYCHAIN_ACCOUNT = "sophie"
+DEFAULT_MEMBER_ID = "sophie"
 
 
 def main() -> int:
     """令牌只经钥匙串和本机 MCP 主机进程传递，不写入配置或日志。"""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--member-id",
+        default=DEFAULT_MEMBER_ID,
+        help="钥匙串账户名，也是管理员为该终端令牌配置的成员 ID。",
+    )
+    member_id = parser.parse_args().member_id.strip()
+    if not member_id:
+        print("团队终端成员 ID 不能为空。", file=sys.stderr)
+        return 2
     try:
         result = subprocess.run(
             [
@@ -19,7 +30,7 @@ def main() -> int:
                 "-s",
                 KEYCHAIN_SERVICE,
                 "-a",
-                KEYCHAIN_ACCOUNT,
+                member_id,
                 "-w",
             ],
             check=True,
