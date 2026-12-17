@@ -13,5 +13,5 @@
 ## 三、导航
 
 - [主仓入口](../README.md)
-- [会议材料与图片处理策略](materials-handling.md)
+- [实践材料与讨论记录处理策略](materials-handling.md)
 - [协作、执行与合规契约](../contracts/README.md)

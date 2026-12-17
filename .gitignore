@@ -18,6 +18,12 @@ Thumbs.db
 # Source materials for article cases remain outside the public Git history.
 /practice/topics/public-account-writing/cases/*/materials/
 
+# 团队交接的本机收发记录可能含未公开的说明和材料链接。
+/.team-terminal/
+
+# 讨论进度与归档是本机私人工作记录，不进入公开仓库。
+/.practice-state/
+
 # Optional: enable only for a local workspace of independent repositories.
 # /repos/*
 # !/repos/README.md

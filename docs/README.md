@@ -17,3 +17,5 @@
 - [更新检查工具](../scripts/sophieos-update.py)
 - [外部系统连接](../integrations/README.md)
 - [实践工作流](../workflows/README.md)
+- [主题认知讨论指南](../guides/topic-cognition.md)
+- [实践讨论的本地保存与接续](practice-discussion-records.md)
