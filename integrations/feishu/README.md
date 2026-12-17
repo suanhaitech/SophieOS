@@ -8,12 +8,12 @@
 
 飞书连接使用企业自建应用的用户 OAuth。Sophie 只需要按 AI 引导在飞书开放平台创建或选择一个企业自建应用。个人 OS 负责展示回调地址和权限范围，打开飞书开发者后台，引导本机保存 App ID 和 App Secret，再打开官方授权页。应用密钥不会写入 SophieOS、命令行参数或聊天。
 
-默认本地回调地址是 `http://127.0.0.1:8765/feishu/oauth/callback`。它必须与飞书应用后台登记的重定向 URL 完全一致。Sophie 在自己的设备执行：
+默认本地回调地址是 `http://127.0.0.1:8765/feishu/oauth/callback`。如果该端口被占用，可以选择其他本机回环端口。回调地址必须与飞书应用后台登记的重定向 URL 完全一致。Sophie 在自己的设备执行：
 
 ```powershell
-python scripts/feishu-oauth.py setup
+python scripts/feishu-oauth.py setup --callback-url http://127.0.0.1:8766/feishu/oauth/callback
 python scripts/feishu-oauth.py configure
-python scripts/feishu-oauth.py login
+python scripts/feishu-oauth.py login --callback-url http://127.0.0.1:8766/feishu/oauth/callback
 ```
 
 Windows 会将 App ID 和 App Secret 保存到 Windows Credential Manager，macOS 会保存到 Keychain。两种系统都不把应用密钥写入 Git 或终端历史。

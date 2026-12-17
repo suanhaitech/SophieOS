@@ -27,7 +27,10 @@ AUTHORIZE_ENDPOINT = f"{FEISHU_ORIGIN}/open-apis/authen/v1/authorize"
 APP_TOKEN_ENDPOINT = f"{FEISHU_ORIGIN}/open-apis/auth/v3/app_access_token/internal"
 USER_TOKEN_ENDPOINT = f"{FEISHU_ORIGIN}/open-apis/authen/v1/oidc/access_token"
 REFRESH_TOKEN_ENDPOINT = f"{FEISHU_ORIGIN}/open-apis/authen/v1/oidc/refresh_access_token"
-DEFAULT_CALLBACK = "http://127.0.0.1:8765/feishu/oauth/callback"
+DEFAULT_CALLBACK = os.environ.get(
+    "FEISHU_OAUTH_CALLBACK_URL",
+    "http://127.0.0.1:8765/feishu/oauth/callback",
+)
 DEFAULT_STATE_PATH = Path(".feishu-state") / "oauth.json"
 CREDENTIAL_SERVICE = "sophieos-feishu"
 
@@ -308,6 +311,10 @@ def login(callback_url: str) -> None:
 
 
 def status() -> None:
+    path = state_path()
+    if not path.exists():
+        print(json.dumps({"authorized": False, "state_path": str(path)}, ensure_ascii=False))
+        return
     current = load_state()
     expires_at = current.get("expires_at")
     print(
@@ -323,10 +330,10 @@ def status() -> None:
     )
 
 
-def setup() -> None:
+def setup(callback_url: str) -> None:
     print("飞书连接需要一个企业自建应用。个人 OS 会替你完成本地保存、浏览器授权和连接检查。")
     print("请在飞书开放平台创建应用并配置：")
-    print("1. 回调地址：http://127.0.0.1:8765/feishu/oauth/callback")
+    print(f"1. 回调地址：{callback_url}")
     print("2. 按任务申请云文档、知识库、云盘、表格和消息权限。")
     print("3. 发布应用版本后回到这里执行 configure。")
     print("官方入口：https://open.feishu.cn/app")
@@ -348,7 +355,8 @@ def main() -> int:
     for name in ("authorize", "callback", "login"):
         sub = subparsers.add_parser(name)
         sub.add_argument("--callback-url", default=DEFAULT_CALLBACK)
-    subparsers.add_parser("setup")
+    setup_parser = subparsers.add_parser("setup")
+    setup_parser.add_argument("--callback-url", default=DEFAULT_CALLBACK)
     subparsers.add_parser("configure")
     subparsers.add_parser("status")
     subparsers.add_parser("clear")
@@ -361,7 +369,7 @@ def main() -> int:
         elif args.command == "login":
             login(args.callback_url)
         elif args.command == "setup":
-            setup()
+            setup(args.callback_url)
         elif args.command == "configure":
             configure()
         elif args.command == "status":
