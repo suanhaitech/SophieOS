@@ -1,6 +1,6 @@
 """飞书用户 OAuth 本地引导工具。
 
-应用 ID 和应用密钥从环境变量读取，用户访问令牌只保存在 Git 忽略的本机状态文件。
+应用 ID 和应用密钥从本机凭据库或受保护环境变量读取，用户访问令牌只保存在 Git 忽略的本机状态文件。
 该工具只负责认证，不代替个人 OS 对飞书资源的权限判断和业务操作。
 """
 
@@ -13,19 +13,40 @@ from pathlib import Path
 import secrets
 import sys
 import time
+import getpass
+import ctypes
 import urllib.parse
 import urllib.request
 import webbrowser
+from ctypes import wintypes
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 
 FEISHU_ORIGIN = "https://open.feishu.cn"
 AUTHORIZE_ENDPOINT = f"{FEISHU_ORIGIN}/open-apis/authen/v1/authorize"
 APP_TOKEN_ENDPOINT = f"{FEISHU_ORIGIN}/open-apis/auth/v3/app_access_token/internal"
-USER_TOKEN_ENDPOINT = f"{FEISHU_ORIGIN}/open-apis/authen/v1/access_token"
-REFRESH_TOKEN_ENDPOINT = f"{FEISHU_ORIGIN}/open-apis/authen/v1/refresh_access_token"
+USER_TOKEN_ENDPOINT = f"{FEISHU_ORIGIN}/open-apis/authen/v1/oidc/access_token"
+REFRESH_TOKEN_ENDPOINT = f"{FEISHU_ORIGIN}/open-apis/authen/v1/oidc/refresh_access_token"
 DEFAULT_CALLBACK = "http://127.0.0.1:8765/feishu/oauth/callback"
 DEFAULT_STATE_PATH = Path(".feishu-state") / "oauth.json"
+CREDENTIAL_SERVICE = "sophieos-feishu"
+
+
+class WindowsCredential(ctypes.Structure):
+    _fields_ = [
+        ("Flags", wintypes.DWORD),
+        ("Type", wintypes.DWORD),
+        ("TargetName", wintypes.LPWSTR),
+        ("Comment", wintypes.LPWSTR),
+        ("LastWritten", wintypes.FILETIME),
+        ("CredentialBlobSize", wintypes.DWORD),
+        ("CredentialBlob", ctypes.POINTER(ctypes.c_ubyte)),
+        ("Persist", wintypes.DWORD),
+        ("AttributeCount", wintypes.DWORD),
+        ("Attributes", ctypes.c_void_p),
+        ("TargetAlias", wintypes.LPWSTR),
+        ("UserName", wintypes.LPWSTR),
+    ]
 
 
 def require_env(name: str) -> str:
@@ -33,6 +54,99 @@ def require_env(name: str) -> str:
     if not value:
         raise RuntimeError(f"缺少环境变量 {name}。请通过本机凭据管理机制注入，不要写入仓库或聊天。")
     return value
+
+
+def credential_account(name: str) -> str:
+    return f"{CREDENTIAL_SERVICE}:{name}"
+
+
+def windows_target(name: str) -> str:
+    return credential_account(name)
+
+
+def read_app_credential(name: str) -> str:
+    environment_name = f"FEISHU_{name}"
+    value = os.environ.get(environment_name, "").strip()
+    if value:
+        return value
+    if sys.platform == "darwin":
+        try:
+            import subprocess
+
+            completed = subprocess.run(
+                ["/usr/bin/security", "find-generic-password", "-s", CREDENTIAL_SERVICE, "-a", name, "-w"],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            return completed.stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return ""
+    if os.name == "nt":
+        api = ctypes.WinDLL("Advapi32.dll", use_last_error=True)
+        api.CredReadW.argtypes = [
+            wintypes.LPCWSTR,
+            wintypes.DWORD,
+            wintypes.DWORD,
+            ctypes.POINTER(ctypes.POINTER(WindowsCredential)),
+        ]
+        api.CredReadW.restype = wintypes.BOOL
+        api.CredFree.argtypes = [ctypes.c_void_p]
+        api.CredFree.restype = None
+        pointer = ctypes.POINTER(WindowsCredential)()
+        if not api.CredReadW(windows_target(name), 1, 0, ctypes.byref(pointer)):
+            return ""
+        try:
+            credential = pointer.contents
+            raw = ctypes.string_at(credential.CredentialBlob, credential.CredentialBlobSize)
+            return raw.decode("utf-16-le").rstrip("\x00")
+        finally:
+            api.CredFree(pointer)
+    return ""
+
+
+def save_app_credentials(app_id: str, app_secret: str) -> None:
+    if sys.platform == "darwin":
+        import subprocess
+
+        for account, value in (("APP_ID", app_id), ("APP_SECRET", app_secret)):
+            subprocess.run(
+                ["/usr/bin/security", "add-generic-password", "-U", "-s", CREDENTIAL_SERVICE, "-a", account, "-w", value],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+        return
+    if os.name == "nt":
+        api = ctypes.WinDLL("Advapi32.dll", use_last_error=True)
+        api.CredWriteW.argtypes = [ctypes.POINTER(WindowsCredential), wintypes.DWORD]
+        api.CredWriteW.restype = wintypes.BOOL
+        for name, value in (("APP_ID", app_id), ("APP_SECRET", app_secret)):
+            raw = value.encode("utf-16-le")
+            blob = ctypes.create_string_buffer(raw)
+            credential = WindowsCredential()
+            credential.Type = 1
+            credential.TargetName = windows_target(name)
+            credential.CredentialBlobSize = len(raw)
+            credential.CredentialBlob = ctypes.cast(blob, ctypes.POINTER(ctypes.c_ubyte))
+            credential.Persist = 2
+            credential.UserName = "SophieOS"
+            if not api.CredWriteW(ctypes.byref(credential), 0):
+                raise RuntimeError(f"无法保存飞书 {name} 到 Windows 凭据管理器。")
+        return
+    raise RuntimeError("当前系统未实现应用凭据安全保存，请通过受保护的凭据管理机制注入。")
+
+
+def app_config() -> tuple[str, str]:
+    app_id = read_app_credential("APP_ID")
+    app_secret = read_app_credential("APP_SECRET")
+    if not app_id or not app_secret:
+        raise RuntimeError(
+            "缺少飞书应用配置。请执行 setup，按引导在飞书开放平台创建应用，再执行 configure 在本机保存 App ID 和 App Secret。"
+        )
+    return app_id, app_secret
 
 
 def state_path() -> Path:
@@ -80,7 +194,7 @@ def load_state() -> dict:
 
 
 def authorization_url(callback_url: str) -> str:
-    app_id = require_env("FEISHU_APP_ID")
+    app_id, _ = app_config()
     nonce = secrets.token_urlsafe(32)
     save_state({"oauth_state": nonce, "callback_url": callback_url, "created_at": int(time.time())})
     query = urllib.parse.urlencode(
@@ -107,7 +221,7 @@ def exchange(code: str, returned_state: str, callback_url: str) -> None:
 
     app_token = post_json(
         APP_TOKEN_ENDPOINT,
-        {"app_id": require_env("FEISHU_APP_ID"), "app_secret": require_env("FEISHU_APP_SECRET")},
+        {"app_id": app_config()[0], "app_secret": app_config()[1]},
     ).get("app_access_token")
     if not app_token:
         raise RuntimeError("飞书没有返回 app_access_token。")
@@ -152,6 +266,9 @@ def callback(callback_url: str) -> None:
     parsed = urllib.parse.urlsplit(callback_url)
     if parsed.hostname not in {"127.0.0.1", "localhost"}:
         raise RuntimeError("本地 OAuth 回调只允许回环地址。")
+    CallbackHandler.code = None
+    CallbackHandler.returned_state = None
+    CallbackHandler.error = None
     server = HTTPServer((parsed.hostname, parsed.port or 80), CallbackHandler)
     server.callback_url = callback_url  # type: ignore[attr-defined]
     print("等待飞书授权回调，浏览器完成确认后会自动继续……")
@@ -169,6 +286,9 @@ def login(callback_url: str) -> None:
     parsed = urllib.parse.urlsplit(callback_url)
     if parsed.hostname not in {"127.0.0.1", "localhost"}:
         raise RuntimeError("本地 OAuth 回调只允许回环地址。")
+    CallbackHandler.code = None
+    CallbackHandler.returned_state = None
+    CallbackHandler.error = None
     server = HTTPServer((parsed.hostname, parsed.port or 80), CallbackHandler)
     server.callback_url = callback_url  # type: ignore[attr-defined]
     url = authorization_url(callback_url)
@@ -203,12 +323,33 @@ def status() -> None:
     )
 
 
+def setup() -> None:
+    print("飞书连接需要一个企业自建应用。个人 OS 会替你完成本地保存、浏览器授权和连接检查。")
+    print("请在飞书开放平台创建应用并配置：")
+    print("1. 回调地址：http://127.0.0.1:8765/feishu/oauth/callback")
+    print("2. 按任务申请云文档、知识库、云盘、表格和消息权限。")
+    print("3. 发布应用版本后回到这里执行 configure。")
+    print("官方入口：https://open.feishu.cn/app")
+    webbrowser.open("https://open.feishu.cn/app")
+
+
+def configure() -> None:
+    app_id = input("请输入飞书 App ID（只在本机终端输入）：").strip()
+    app_secret = getpass.getpass("请输入飞书 App Secret（不会回显）：").strip()
+    if not app_id or not app_secret:
+        raise RuntimeError("App ID 和 App Secret 都不能为空。")
+    save_app_credentials(app_id, app_secret)
+    print("飞书应用凭据已保存到本机安全存储。未输出密钥内容。")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
     for name in ("authorize", "callback", "login"):
         sub = subparsers.add_parser(name)
         sub.add_argument("--callback-url", default=DEFAULT_CALLBACK)
+    subparsers.add_parser("setup")
+    subparsers.add_parser("configure")
     subparsers.add_parser("status")
     subparsers.add_parser("clear")
     args = parser.parse_args()
@@ -219,6 +360,10 @@ def main() -> int:
             callback(args.callback_url)
         elif args.command == "login":
             login(args.callback_url)
+        elif args.command == "setup":
+            setup()
+        elif args.command == "configure":
+            configure()
         elif args.command == "status":
             status()
         else:

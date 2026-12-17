@@ -9,8 +9,8 @@ description: 连接和使用飞书用户 OAuth，按用户授权读取或操作�
 
 ## 首次认证
 
-1. 检查本机是否注入 `FEISHU_APP_ID` 和 `FEISHU_APP_SECRET`。缺少时引导 Sophie 从飞书开放平台创建或选择企业自建应用，并通过本机凭据管理机制注入。不要让她把应用密钥、授权码或令牌发到聊天。
-2. 核对飞书后台回调地址与 `http://127.0.0.1:8765/feishu/oauth/callback` 完全一致。需要其他回调地址时先更新配置和后台登记值，再开始登录。
+1. 执行 `python scripts/feishu-oauth.py status` 检查连接。缺少应用配置时执行 `python scripts/feishu-oauth.py setup`，由 AI 打开飞书开发者后台并展示回调地址和权限说明。
+2. Sophie 在飞书后台创建或选择企业自建应用，配置 `http://127.0.0.1:8765/feishu/oauth/callback`，申请并发布需要的权限。回到本机后执行 `python scripts/feishu-oauth.py configure`，在终端输入 App ID 和 App Secret。不要把密钥发到聊天。
 3. 执行 `python scripts/feishu-oauth.py login`，由 Sophie 本人在飞书官方页面登录和确认授权。工具负责 `state` 校验和本地令牌保存。
 4. 执行 `python scripts/feishu-oauth.py status`，只报告是否已授权、保存时间和过期状态，不读取或输出令牌。
 5. 首次认证后先进行一个只读资源检查，再继续用户任务。权限不足时说明缺少的权限和目标资源，不重复发起无效授权。

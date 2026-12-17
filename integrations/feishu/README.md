@@ -6,17 +6,19 @@
 
 ## 首次认证
 
-飞书连接使用企业自建应用的用户 OAuth。Sophie 需要在飞书开放平台创建或使用一个企业自建应用，配置本地回调地址，并申请本次任务需要的接口权限。应用的 `App ID` 和 `App Secret` 由本机凭据管理机制注入环境变量 `FEISHU_APP_ID` 与 `FEISHU_APP_SECRET`，不写入 SophieOS、命令行参数或聊天。
+飞书连接使用企业自建应用的用户 OAuth。Sophie 只需要按 AI 引导在飞书开放平台创建或选择一个企业自建应用。个人 OS 负责展示回调地址和权限范围，打开飞书开发者后台，引导本机保存 App ID 和 App Secret，再打开官方授权页。应用密钥不会写入 SophieOS、命令行参数或聊天。
 
 默认本地回调地址是 `http://127.0.0.1:8765/feishu/oauth/callback`。它必须与飞书应用后台登记的重定向 URL 完全一致。Sophie 在自己的设备执行：
 
 ```powershell
-$env:FEISHU_APP_ID = "从本机凭据管理器注入"
-$env:FEISHU_APP_SECRET = "从本机凭据管理器注入"
+python scripts/feishu-oauth.py setup
+python scripts/feishu-oauth.py configure
 python scripts/feishu-oauth.py login
 ```
 
-工具会打开飞书官方授权页面。Sophie 本人登录并确认授权后，工具校验 `state`，用授权码兑换用户访问令牌，并把令牌状态保存到被 Git 忽略的 `.feishu-state/oauth.json`。终端不会打印令牌内容。检查状态时执行：
+Windows 会将 App ID 和 App Secret 保存到 Windows Credential Manager，macOS 会保存到 Keychain。两种系统都不把应用密钥写入 Git 或终端历史。
+
+`setup` 会打开飞书开发者后台并展示回调地址及首批权限说明。`configure` 在本机终端读取 App ID 和 App Secret，并保存到 Windows Credential Manager 或 macOS Keychain。工具会打开飞书官方授权页面。Sophie 本人登录并确认授权后，工具校验 `state`，用授权码兑换用户访问令牌，并把令牌状态保存到被 Git 忽略的 `.feishu-state/oauth.json`。终端不会打印令牌内容。检查状态时执行：
 
 ```powershell
 python scripts/feishu-oauth.py status
