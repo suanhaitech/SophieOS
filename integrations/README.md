@@ -13,5 +13,6 @@
 
 - [主仓入口](../README.md)
 - [得到 app 接入](dedao/README.md)
+- [飞书接入](feishu/README.md)
 - [团队交接终端](team-terminal/README.md)：个人 OS 之间的统一交接入口。
 - [系统架构](../docs/architecture/README.md)

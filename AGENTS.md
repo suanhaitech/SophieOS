@@ -15,6 +15,7 @@
 - 有[工作流](workflows/README.md)时，按相关步骤定位[策略](policies/README.md)、[契约](contracts/README.md)和[技能](skills/README.md)。执行前核对契约的适用主体、当前动作和触发条件。具体主题的流程和约定由相应主题及其引用的资产维护。
 - 使用外部工具或服务前，通过[连接入口](integrations/README.md)定位对应资料，核实当次可用的接口、访问范围和权限。
 - 用户需要查找或读取得到大脑内容，或处理该连接的授权与故障时，读取[得到大脑连接技能](skills/dedao-access/SKILL.md)，结合当前任务及客户端完成连接和接续。
+- 用户需要访问飞书文档、知识库、云盘、表格或消息，或处理飞书授权与权限故障时，读取[飞书连接技能](skills/feishu-access/SKILL.md)，结合当前任务完成认证、资源范围核对和操作确认。
 - Sophie 要求连接团队终端，或她主动查件、发送交接时遇到工具未配置或身份校验失败，按[首次连接与重新授权](integrations/team-terminal/README.md#首次连接与重新授权)诊断并引导她完成所需步骤。恢复后先验证本人收件箱，再接续原任务。
 - 用户明确要求交接时，按[团队交接终端](integrations/team-terminal/README.md#发出与重试)核对收件人和材料，保存本次已授权的发送记录后调用 `send_delivery`。发给云朵时使用 `yunduo`，回复时以原交接发送者为收件人。终端不可用时保留待办并告知用户。
 
