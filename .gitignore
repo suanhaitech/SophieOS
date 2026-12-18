@@ -24,6 +24,12 @@ Thumbs.db
 # 讨论进度与归档是本机私人工作记录，不进入公开仓库。
 /.practice-state/
 
+# 飞书用户 OAuth 令牌的本机运行状态，不进入 Git。
+/.feishu-state/
+
+# 飞书用户 OAuth 令牌的本机运行状态，不进入 Git。
+/.feishu-state/
+
 # Optional: enable only for a local workspace of independent repositories.
 # /repos/*
 # !/repos/README.md
