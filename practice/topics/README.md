@@ -13,3 +13,4 @@
 
 - [个人实践入口](../README.md)
 - [公众号文章写作](public-account-writing/README.md)
+- [算海新业务探索——组织智能化与行业智能操作系统](suanhai-business-exploration/README.md)

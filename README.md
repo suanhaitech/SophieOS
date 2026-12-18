@@ -44,7 +44,7 @@ SophieOS/
 ## 四、使用及维护入口
 
 - [个人协作上下文](context/README.md)：访谈支持的最小上下文和未确认偏好。
-- [个人实践入口](practice/README.md)：当前公众号文章写作主题及其案例和认知入口。
+- [个人实践入口](practice/README.md)：公众号文章写作、算海新业务探索等实践主题及其案例和认知入口。
 - [专项策略](policies/README.md)
 - [实践工作流](workflows/README.md)
 - [协作、执行与合规契约](contracts/README.md)
@@ -61,5 +61,7 @@ SophieOS/
 ## 五、当前实践
 
 首期围绕[公众号文章写作](practice/topics/public-account-writing/README.md)展开。其目标是使用 Sophie 指定的会议记录与图片，与 AI 共同写作，在 Sophie 确认后交给云朵。接入与验收状态见[首期架构方案](docs/architecture/phase-one.md)。
+
+新增[算海新业务探索——组织智能化与行业智能操作系统](practice/topics/suanhai-business-exploration/README.md)，围绕真实行业问题积累实践认知，首个候选案例为服装零售智能经营。当前尚未正式立项，业务与技术价值待检验。
 
 仓库级 Admin 为 `ChaosTHL`、`xiongting316` 和 `weihuayi`。Sophie 负责本人实践中的表达与内容确认。
