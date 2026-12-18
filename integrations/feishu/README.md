@@ -13,7 +13,7 @@
 ```powershell
 python scripts/feishu-oauth.py setup --callback-url http://127.0.0.1:8766/feishu/oauth/callback
 python scripts/feishu-oauth.py configure
-python scripts/feishu-oauth.py login --callback-url http://127.0.0.1:8766/feishu/oauth/callback
+python scripts/feishu-oauth.py login --callback-url http://127.0.0.1:8766/feishu/oauth/callback --scope "wiki:wiki:readonly"
 ```
 
 Windows 会将 App ID 和 App Secret 保存到 Windows Credential Manager，macOS 会保存到 Keychain。两种系统都不把应用密钥写入 Git 或终端历史。
@@ -23,6 +23,8 @@ Windows 会将 App ID 和 App Secret 保存到 Windows Credential Manager，macO
 ```powershell
 python scripts/feishu-oauth.py status
 ```
+
+应用后台开通用户身份权限后，还须在授权链接中通过 `--scope` 请求对应权限，并由用户确认。多个权限以空格分隔，按当次任务指定；不指定时仅进行基础登录。遇到 `99991679` 时先核对实际用户令牌的授权范围，不能仅凭开通弹窗中的灰色方框判断未开通；该控件可能因“已添加”而禁用。
 
 清除本机授权状态时执行 `python scripts/feishu-oauth.py clear`。清除本机状态不代表飞书后台的应用授权已经撤销，撤销需要在飞书账号或应用管理页面完成。
 
@@ -41,7 +43,7 @@ POST、PATCH 和 DELETE 只在 Sophie 明确确认资源、请求体和影响后
 | 云文档 | 创建、读取、编辑在线文档，评论和版本协同 | 用户 OAuth 访问用户有权访问的文档；编辑时先读取当前 revision |
 | 电子表格 | 读取、写入和管理表格 | 按表格资源和应用权限授权 |
 | 多维表格 | 应用、数据表、字段、记录、视图和批量操作 | 使用应用身份时应用需是所有者或协作者；批量写入需处理 1000 条上限和并发限制 |
-| 知识库 | 知识空间、节点树、节点挂载、移动和管理 | `wiki:wiki.readonly` 读取，`wiki:wiki` 管理；创建知识空间使用用户身份 |
+| 知识库 | 知识空间、节点树、节点挂载、移动和管理 | `wiki:wiki:readonly` 读取，`wiki:wiki` 管理；创建知识空间使用用户身份 |
 | 云盘 | 文件夹、文件、素材、上传、下载、复制、移动、删除、版本和事件 | 资源访问权与应用权限同时生效；结构变更有并发和频率限制 |
 | 消息 | 用户或群聊的文本、富文本、卡片、图片、视频、音频和文件消息 | 需要机器人能力、消息权限和用户/群可用范围 |
 | 通讯录 | 用户、部门、群组和组织范围查询 | 需要通讯录权限，返回字段按敏感字段权限控制 |
@@ -59,7 +61,7 @@ POST、PATCH 和 DELETE 只在 Sophie 明确确认资源、请求体和影响后
 
 ## 当前验证状态
 
-官方文档已核对云文档、知识库、云空间、多维表格和消息接口，以及用户 OAuth 的必要边界。Sophie 的飞书应用、回调地址、权限申请、真实登录和资源调用尚未完成验证。本地 OAuth 工具已提供状态校验和 `state` 防护，实际令牌兑换仍需在 Sophie 自己的应用配置中进行。
+2026-12-18 已在 Sophie 本机完成应用凭据保存、回调、用户登录和知识空间列表只读验证。知识库用户授权范围为 `wiki:wiki:readonly`；验证未读取文档正文，也不证明其他能力域已经授权。范围、问题修正及未验证项见[本机验证记录](validation-2026-12-18.md)。
 
 ## 来源
 
@@ -69,3 +71,4 @@ POST、PATCH 和 DELETE 只在 Sophie 明确确认资源、请求体和影响后
 - [飞书云空间概述](https://open.feishu.cn/document/ukTMukTMukTM/uUDN04SN0QjL1QDN/files/guide/introduction)
 - [飞书多维表格概述](https://open.feishu.cn/document/ukTMukTMukTM/uUDN04SN0QjL1QDN/bitable-overview)
 - [飞书发送消息接口](https://open.feishu.cn/document/uAjLw4CM/ukTMukTMukTM/reference/im-v1/message/create)
+- [飞书第三方网站免登与 scope 参数](https://open.feishu.cn/document/ukTMukTMukTM/uETOwYjLxkDM24SM5AjN)

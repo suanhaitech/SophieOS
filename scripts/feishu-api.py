@@ -39,9 +39,10 @@ def refresh(state: dict) -> dict:
     refresh_token = state.get("refresh_token")
     if not refresh_token:
         raise RuntimeError("飞书用户令牌已过期，且本机没有刷新令牌，请重新登录。")
+    app_id, app_secret = OAUTH.app_config()
     app_token = OAUTH.post_json(
         OAUTH.APP_TOKEN_ENDPOINT,
-        {"app_id": OAUTH.require_env("FEISHU_APP_ID"), "app_secret": OAUTH.require_env("FEISHU_APP_SECRET")},
+        {"app_id": app_id, "app_secret": app_secret},
     ).get("app_access_token")
     if not app_token:
         raise RuntimeError("飞书没有返回刷新所需的 app_access_token。")

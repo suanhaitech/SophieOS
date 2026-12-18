@@ -11,7 +11,7 @@ description: 连接和使用飞书用户 OAuth，按用户授权读取或操作�
 
 1. 执行 `python scripts/feishu-oauth.py status` 检查连接。缺少应用配置时执行 `python scripts/feishu-oauth.py setup`，由 AI 打开飞书开发者后台并展示回调地址和权限说明。回调端口被占用时，选择空闲回环端口并在 setup、飞书后台和 login 中使用同一个地址。
 2. Sophie 在飞书后台创建或选择企业自建应用，配置显示的回调地址，申请并发布需要的权限。回到本机后执行 `python scripts/feishu-oauth.py configure`，在终端输入 App ID 和 App Secret。不要把密钥发到聊天。
-3. 执行 `python scripts/feishu-oauth.py login`，由 Sophie 本人在飞书官方页面登录和确认授权。工具负责 `state` 校验和本地令牌保存。
+3. 按任务显式请求所需用户权限，例如知识库只读执行 `python scripts/feishu-oauth.py login --scope "wiki:wiki:readonly"`，由 Sophie 本人在飞书官方页面登录和确认授权。工具负责 `state` 校验和本地令牌保存。仅基础登录不代表已获得业务权限；后台已添加权限仍需用户授权。
 4. 执行 `python scripts/feishu-oauth.py status`，只报告是否已授权、保存时间和过期状态，不读取或输出令牌。
 5. 首次认证后先进行一个只读资源检查，再继续用户任务。权限不足时说明缺少的权限和目标资源，不重复发起无效授权。
 
@@ -38,5 +38,7 @@ description: 连接和使用飞书用户 OAuth，按用户授权读取或操作�
 ## 认证和权限故障
 
 区分应用未配置、回调地址不匹配、用户拒绝授权、授权过期、权限未申请、资源无权访问、机器人不在群组、限流和网络错误。每类问题保留原任务和下一步，不要求用户在聊天中粘贴敏感凭据。
+
+返回 `99991679` 时，检查授权链接的 `scope` 和令牌实际返回范围，再核对后台权限是否已添加及发布。不要把灰色方框当作未开通，先核对“已添加”等提示；已添加时按缺失权限重新请求用户授权。
 
 当前连接是用户 OAuth。应用身份和 `tenant_access_token` 只在官方接口明确需要且应用资源边界已确认时使用。用户 OAuth 授权范围不自动扩大为组织全部数据访问。

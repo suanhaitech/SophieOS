@@ -196,18 +196,19 @@ def load_state() -> dict:
         raise RuntimeError(f"飞书本机授权状态无法读取：{error}") from error
 
 
-def authorization_url(callback_url: str) -> str:
+def authorization_url(callback_url: str, scope: str | None = None) -> str:
     app_id, _ = app_config()
     nonce = secrets.token_urlsafe(32)
     save_state({"oauth_state": nonce, "callback_url": callback_url, "created_at": int(time.time())})
-    query = urllib.parse.urlencode(
-        {"app_id": app_id, "redirect_uri": callback_url, "state": nonce}
-    )
+    parameters = {"app_id": app_id, "redirect_uri": callback_url, "state": nonce}
+    if scope and scope.strip():
+        parameters["scope"] = " ".join(scope.split())
+    query = urllib.parse.urlencode(parameters)
     return f"{AUTHORIZE_ENDPOINT}?{query}"
 
 
-def authorize(callback_url: str) -> None:
-    url = authorization_url(callback_url)
+def authorize(callback_url: str, scope: str | None = None) -> None:
+    url = authorization_url(callback_url, scope)
     print("即将打开飞书官方授权页，请由账号持有人本人登录并确认授权。")
     print(f"授权地址：{url}")
     if not webbrowser.open(url):
@@ -285,7 +286,7 @@ def callback(callback_url: str) -> None:
     exchange(CallbackHandler.code, CallbackHandler.returned_state, callback_url)
 
 
-def login(callback_url: str) -> None:
+def login(callback_url: str, scope: str | None = None) -> None:
     parsed = urllib.parse.urlsplit(callback_url)
     if parsed.hostname not in {"127.0.0.1", "localhost"}:
         raise RuntimeError("本地 OAuth 回调只允许回环地址。")
@@ -294,7 +295,7 @@ def login(callback_url: str) -> None:
     CallbackHandler.error = None
     server = HTTPServer((parsed.hostname, parsed.port or 80), CallbackHandler)
     server.callback_url = callback_url  # type: ignore[attr-defined]
-    url = authorization_url(callback_url)
+    url = authorization_url(callback_url, scope)
     print("即将打开飞书官方授权页，请由账号持有人本人登录并确认授权。")
     print(f"授权地址：{url}")
     if not webbrowser.open(url):
@@ -355,6 +356,8 @@ def main() -> int:
     for name in ("authorize", "callback", "login"):
         sub = subparsers.add_parser(name)
         sub.add_argument("--callback-url", default=DEFAULT_CALLBACK)
+        if name != "callback":
+            sub.add_argument("--scope", help="本次需要用户确认的权限，多个权限以空格分隔。")
     setup_parser = subparsers.add_parser("setup")
     setup_parser.add_argument("--callback-url", default=DEFAULT_CALLBACK)
     subparsers.add_parser("configure")
@@ -363,11 +366,11 @@ def main() -> int:
     args = parser.parse_args()
     try:
         if args.command == "authorize":
-            authorize(args.callback_url)
+            authorize(args.callback_url, args.scope)
         elif args.command == "callback":
             callback(args.callback_url)
         elif args.command == "login":
-            login(args.callback_url)
+            login(args.callback_url, args.scope)
         elif args.command == "setup":
             setup(args.callback_url)
         elif args.command == "configure":
